@@ -1,26 +1,56 @@
 # Luna
 
-A full-screen GRUB 2 theme with square operating system tiles and an offline visual editor for Ubuntu.
+Design your Linux startup menu in a browser. Luna exports a theme for graphical GRUB 2 with your wallpaper, fonts, icons and colors. The editor runs offline.
 
-![GRUB running Luna with four example tiles in a virtual machine](docs/preview.png)
+**[Download Luna Studio](https://github.com/syedfuraat-dev/Luna/raw/refs/heads/main/Luna-Studio.html)** · [Setup and recovery](src/guide.txt) · [Test results](docs/testing.md)
+
+![Luna in GRUB 2.12 under UEFI with the default wallpaper and two tiles](docs/preview.png)
 
 ## Try it without changing your computer
 
-1. Download the project with **Code → Download ZIP** and extract it.
-2. Open **Luna-Studio.html** in your browser.
-3. Enter a greeting, pick a wallpaper and select up to eight systems already on your PC. Try the arrows in the preview.
-4. Choose **Download my theme** to generate a separate, personal ZIP. Your picture stays on your device.
+1. Download **Luna-Studio.html** using the link above. Open the saved file in a recent desktop browser. If you see source code on GitHub, use **Download raw file**.
+2. Choose a layout. Change the heading, name, font or background. Adjust colors, opacity, corners, logo size, hints and countdown style.
+3. Select your installed systems. Click an item in the preview to edit it. Use the arrows to test the design.
+4. Click **Download my theme**. Previewing and downloading do not change your boot settings.
 
-## Installation and undo
+## Six layouts
 
-Experimental. Tested in a GRUB virtual machine. Physical hardware remains untested. Setup targets standard Ubuntu GRUB 2 installations with a graphical boot menu of at least 800 × 600. Have recovery media and any Windows device encryption recovery key available first.
+These are screenshots of GRUB itself in QEMU. The demo uses a custom serif font and a PNG for a sample system named Nova.
 
-Follow the editor’s instructions using the personal ZIP. Keep that ZIP for the undo command shown in the editor. Only run packages you trust. The installer uses administrator privileges, creates a GRUB settings file, backs up the initial configuration and checks a regenerated menu before replacing it. See [the setup guide](src/guide.txt) for recovery instructions. FILE_NAME stands for the personal ZIP filename.
+| Tiles | List |
+| --- | --- |
+| ![Square shortcuts](docs/tiles.jpg) | ![Scrollable GRUB menu](docs/list.jpg) |
+| **Tabs** | **Circles** |
+| ![Horizontal tabs](docs/tabs.jpg) | ![Round icons](docs/circles.jpg) |
+| **Cards** | **Focus** |
+| ![Wide cards](docs/cards.jpg) | ![One selected system](docs/focus.jpg) |
 
-At startup use **↑ / ↓** and **Enter**. The default starts after ten seconds unless you interrupt the countdown. Tiles match GRUB entry classes. Some entries share a tile or show only their title. Check the selected title before starting. Long titles may be clipped. Luna does not install operating systems or change their boot order.
+**Choose List if you’re unsure.** It shows the actual GRUB menu, including recovery and extra entries. The other layouts draw up to eight systems and highlight a matching icon using GRUB classes. They show the selected GRUB title separately. Long titles can be clipped.
+
+At startup use **↑ / ↓** and **Enter**. Clicks and left/right navigation are preview conveniences. The visual layout does not change boot order, the default operating system or the available entries.
+
+## Add your own system or logo
+
+Select **Add a custom system**, enter a label, then choose **Use a custom PNG**. Set the GRUB class to the name used by your existing boot entry. For example, an entry marked `--class Nova` needs `Nova`, with the same capitalization. You can also choose **Find classes in a file** and open a readable copy of your own `grub.cfg`. It stays local. Class detection handles common quoted menu entries and may miss dynamically generated ones.
+
+Adding artwork does not create a boot entry. Several entries may share a class. A missing match can leave the artwork unselected even when GRUB has a valid boot choice. Check the actual title before pressing Enter.
+
+Local TTF, OTF, WOFF and WOFF2 fonts are rendered into the artwork. GRUB uses the bundled PF2 font for live titles and countdown text. The editor converts the wallpaper and logos to PNG for GRUB. Use images and fonts you may distribute if sharing a theme.
+
+## Installation on Linux
+
+**Experimental.** Only install from a copy you trust. Use the Linux system that manages your startup menu. Verify the GRUB graphics resolution, keep recovery media available and have any disk recovery keys ready. Desktop resolution may differ from boot resolution.
+
+| Setup | When to use it |
+| --- | --- |
+| Automatic | One conventional generated menu in `/boot/grub` or `/boot/grub2`, matching GRUB tools, Python 3, sudo and a working `/etc/default/grub.d` directory. The editor provides setup and undo commands for your downloaded ZIP. |
+| Portable | Under **Download options**, turn off **Include setup & undo**. Extract the ZIP. Keep the entire `luna` folder together. Use your distribution’s theme support to select `luna/theme.txt`. |
+| Other boot managers | Luna requires graphical GRUB 2. It does not run in systemd-boot, rEFInd or Windows Boot Manager. |
+
+Start with the portable option for BLS-based Fedora, immutable systems, declarative configurations or a nonstandard layout. Automatic setup refuses several unsupported layouts, including detected BLS menus. Never replace a forwarding file on the EFI partition. See the [ArchWiki](https://wiki.archlinux.org/title/GRUB/Tips_and_tricks#Theme), [Fedora GRUB guidance](https://fedoraproject.org/wiki/GRUB_2) and [GNU GRUB manual](https://www.gnu.org/software/grub/manual/grub/grub.html).
+
+Automatic setup requests a visible 10-second menu, stages a candidate configuration, checks its syntax, compares entry headers and common boot commands and checks the theme reference. It keeps a backup and restores the previous settings on handled validation failures. A successful check cannot guarantee firmware, graphics, Secure Boot or disk compatibility. Keep the ZIP for undo. See [START-HERE](src/guide.txt) for recovery.
 
 ## Development
 
-Run `python3 build.py` to rebuild the standalone editor. Edit the interface and theme generator in [src/index.html](src/index.html) and the Ubuntu installer in [src/setup.py](src/setup.py). Run `python3 -I ~/Downloads/FILE_NAME --check` with a generated ZIP to validate its structure without installing.
-
-[Artwork, icon and font credits](src/CREDITS.txt)
+Run `python3 build.py` to rebuild the standalone editor. No package manager or network connection is needed for this step. Edit [the interface and generator](src/index.html), [the installer](src/setup.py) or [the embedded assets](src/assets.json). See [tests and limitations](docs/testing.md) and [third-party notices](src/CREDITS.txt).

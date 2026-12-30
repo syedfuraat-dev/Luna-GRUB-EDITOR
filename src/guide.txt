@@ -1,42 +1,61 @@
-LUNA   /   Quick start
+LUNA  /  Graphical GRUB 2 on Linux
 
-You do not need to unzip this file. Only use a ZIP you made yourself in the trusted Luna editor.
-Ubuntu with GRUB 2 only. Save the ZIP in Downloads. Open Terminal (Ctrl + Alt + T).
+Choose one setup method. Reading this guide or opening the editor does not change your boot settings.
 
-Turn on
+Before starting
+Use the Linux installation that controls the menu you see at startup. Check that
+graphics work in GRUB and that the boot resolution fits your chosen layout.
+Standard and Compact need at least 800 × 600. Large needs 1366 × 768. Extra
+large needs 1920 × 1080. Keep recovery media and any Windows recovery key handy.
+Only run a ZIP you generated in a trusted copy of Luna Studio. This version has
+been tested in virtual machines, not on physical hardware.
+
+Automatic setup
+Keep FILE_NAME in Downloads. Leave it zipped. In a terminal, paste
+
 python3 -I ~/Downloads/FILE_NAME
 
-Type yes and enter your Ubuntu password. Characters will not show while you type.
-When setup reports success, restart when convenient. Use Up and Down to select
-a boot entry. Check its name in the strip before pressing Enter. The menu
-uses a 10-second timer and your existing default. Press an arrow to stop it.
+Type yes and enter your password when prompted. Wait for “Luna is on” before
+restarting. If your browser changed the name, use the actual file name.
+To undo automatic setup later, use the same ZIP with
 
-Undo
 python3 -I ~/Downloads/FILE_NAME --remove
 
-If your browser renamed the download, use its actual name in the commands.
-This restores the previous settings. Earlier theme files and the backup remain in /boot/grub.
+To check the contents of a trusted ZIP without changing boot settings, run
 
-What it does
-Luna changes the look of the GRUB menu. It does not add, remove or reorder
-operating systems. Each tile represents a GRUB class, not a clickable shortcut.
-An entry with no matching icon still appears in the selection strip. Multiple entries
-can share a class. The exact selected title comes from GRUB and may be clipped if long.
-Pick only the operating systems you have. Reopen the editor to make changes.
+python3 -I ~/Downloads/FILE_NAME --check
 
-Use a graphical GRUB mode of at least 800 x 600. If another boot manager starts
-your PC, or the screen is too small, do not install. For an encrypted Windows
-dual boot, keep your recovery key available before changing boot settings.
-If the menu is unreadable, press c and type terminal_output console then Enter,
-then press Esc to return to the text menu. If a GRUB password is required,
-use your own credentials. Boot Ubuntu and run Undo.
+Setup needs Python 3, sudo, one conventional /boot/grub or /boot/grub2 directory,
+the matching mkconfig and script-check tools and /etc/default/grub.d support.
+It adds 99-luna.cfg to that settings folder, writes a new theme directory and
+requests a visible 10-second menu. It checks the generated configuration syntax,
+theme reference and boot entry headers before replacing grub.cfg. The initial
+backup is grub.cfg.before-luna in the same boot directory. Old assets and
+backups are kept after undo. The checks cannot predict firmware behavior.
+No GRUB binaries are installed. No partitions are modified or formatted by Luna.
 
-Technical details
-Only /etc/default/grub.d/99-luna.cfg is added to the GRUB defaults. A new theme
-folder is created under /boot/grub. Setup generates and checks a candidate config,
-compares the top-level names in order, and replaces grub.cfg only after the checks.
-It keeps a copy of the initial config at /boot/grub/grub.cfg.before-luna.
-It does not reinstall GRUB or change bootloader binaries or disk partitions.
-Later installations keep separate backups named grub.cfg.before-luna- followed by
-a unique code. Setup is for standard Ubuntu installations only.
-This package is experimental. No physical hardware test has been performed.
+Portable setup
+Extract the ZIP and keep the entire luna directory together. This is the theme.
+Use your distribution's theme selector or GRUB configuration tools to choose
+luna/theme.txt. Copy the folder to a permanent location GRUB can read at startup
+first. Make sure entry.pf2 is loaded. Never point GRUB to your Downloads folder.
+On conventional systems a theme selector sets GRUB_THEME in the defaults and
+regenerates the main configuration. Keep a copy of the previous settings. Use
+the same selector to restore them. The --remove command applies only to
+automatic setup. Never overwrite an EFI forwarding file or edit generated
+grub.cfg manually. If using BLS, an immutable system or declarative settings,
+use the distribution's supported tools. If uncertain, stop at the preview.
+
+At startup
+Use Up and Down. Read the actual GRUB title before pressing Enter. Physical
+order and titles come from GRUB. Custom icons use existing --class names.
+Some entries share an icon or have none. Long titles may be clipped.
+List shows actual entries. Other layouts use a fixed design with a dynamic
+highlight, so an unmatched entry may show only its title. Manually adding a
+picture cannot install an OS or create a boot option.
+
+Recovery
+If graphics are unreadable and the GRUB console is available, press c, type
+terminal_output console
+and press Enter, then Esc. Boot your Linux system and undo setup. If you
+cannot reach the menu, use your distribution's recovery environment.

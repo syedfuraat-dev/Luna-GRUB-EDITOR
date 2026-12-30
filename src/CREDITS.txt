@@ -44,4 +44,3 @@ License: bitstream-vera
  Inc., respectively. For further information, contact: fonts at gnome dot
 
 OS symbols from Simple Icons (CC0 1.0, simpleicons.org) and a geometric four-pane mark. Brand names and marks belong to their owners. No affiliation or endorsement.
-Wallpaper created for Luna with OpenAI.

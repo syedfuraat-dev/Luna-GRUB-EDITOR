@@ -1,4 +1,4 @@
-"""Luna installer for Ubuntu's standard GRUB 2 layout. Run the ZIP with python3."""
+"""Luna installer for Linux systems with a standard GRUB 2 layout. Run the ZIP with python3."""
 import fcntl
 import os
 from pathlib import Path
@@ -9,8 +9,22 @@ import sys
 import tempfile
 import zipfile
 
-BOOT = Path("/boot/grub")
-CONFIG = BOOT / "grub.cfg"
+def detect(root=Path("/")):
+    layouts = [(root/"boot"/name, prefix) for name,prefix in
+               (("grub", "grub"), ("grub2", "grub2"))
+               if (root/"boot"/name/"grub.cfg").is_file()]
+    require(len(layouts) == 1, "Cannot identify a single GRUB configuration. See START-HERE.txt.")
+    boot, prefix = layouts[0]
+    require(not boot.is_symlink() and not (boot/"grub.cfg").is_symlink()
+            and not (root/"boot").is_symlink(), "Linked boot layout. Use manual setup.")
+    require(not (root/"run/ostree-booted").exists() and not (root/"etc/NIXOS").exists(),
+            "Use your system's native boot configuration tools.")
+    tools = [shutil.which(prefix+suffix) for suffix in ("-mkconfig","-script-check")]
+    require(all(tools), "GRUB tools missing. Use the portable luna folder.")
+    return boot, *tools
+
+
+
 DEFAULT = Path("/etc/default/grub.d/99-luna.cfg")
 MARK = "# Luna theme (managed by Luna Setup)\n"
 PATH = "/usr/sbin:/usr/bin:/sbin:/bin"
@@ -29,21 +43,37 @@ def inspect_pack(archive):
             if not info.filename.startswith("luna/"):
                 continue
             name = info.filename[5:]
-            require(name not in assets and (name in need or
-                    re.fullmatch(r"icons/[a-z0-9_-]+\.png", name)),
+            require(name not in assets and (name in need or name == "focus_c.png" or
+                    re.fullmatch(r"icons/[A-Za-z0-9_][A-Za-z0-9_-]{0,39}\.png", name)),
                     "Unexpected theme file.")
-            require(info.file_size < 16_000_000 and len(assets) < 55,
+            require(info.file_size < 16_000_000 and len(assets) < 55
+                    and sum(map(len, assets.values())) + info.file_size <= 40_000_000,
                     "Theme file is too large.")
             assets[name] = z.read(info)
             if name.endswith(".png"):
                 require(assets[name].startswith(b"\x89PNG\r\n\x1a\n"), "Invalid PNG.")
         require(need.issubset(assets) and len(assets) > len(need), "Incomplete theme.")
         require(assets["entry.pf2"].startswith(b"FILE"), "Missing GRUB font.")
+        for name, data in assets.items():
+            if name.endswith(".png"):
+                width = int.from_bytes(data[16:20], "big")
+                height = int.from_bytes(data[20:24], "big")
+                require(data[12:16] == b"IHDR" and 0 < width <= 1920 and 0 < height <= 1080
+                        and data[24:26] in (b"\x08\x06", b"\x08\x02") and data[28:29] == b"\0",
+                        "Unsupported image format or size.")
+        if b"focus_*.png" in assets["theme.txt"]:
+            require("focus_c.png" in assets, "List highlight missing.")
     return assets
 
 
-def titles(raw):
-    return re.findall(rb"^(?:menuentry|submenu)\s+(['\"])(.*?)\1", raw, re.M)
+def entries(raw):
+    # Compare complete entry headers, including custom entries and submenus.
+    return re.findall(rb"^[ \t]*(?:menuentry|submenu)[ \t]+[^\n]+", raw, re.M)
+
+
+def boot_commands(raw):
+    # Refuse changes to common kernel, initramfs and chainloading commands.
+    return re.findall(rb"^[ \t]*(?:linux(?:16|efi)?|initrd(?:16|efi)?|chainloader|multiboot2?|configfile)[ \t]+[^\n]+", raw, re.M)
 
 
 def write_new(path, data, mode=0o644):
@@ -55,7 +85,9 @@ def write_new(path, data, mode=0o644):
 
 
 def apply(assets, remove=False):
-    require(CONFIG.is_file() and not CONFIG.is_symlink() and DEFAULT.parent.is_dir(),
+    BOOT, generator, checker = detect()
+    CONFIG = BOOT / "grub.cfg"
+    require(CONFIG.is_file() and not CONFIG.is_symlink() and DEFAULT.parent.is_dir() and not DEFAULT.parent.is_symlink(),
             "This computer does not use the supported GRUB layout.")
     require(not DEFAULT.is_symlink(), "The existing theme setting is a link. Stopping.")
     previous = DEFAULT.read_bytes() if DEFAULT.exists() else None
@@ -68,7 +100,8 @@ def apply(assets, remove=False):
         print("Luna is already off.")
         return
     original = CONFIG.read_bytes()
-    require(titles(original), "No standard boot entries found. Stopping.")
+    require(entries(original) and b"blscfg" not in original and re.search(rb"grub2?-mkconfig", original),
+            "Dynamic or unsupported boot menu. Use the portable luna folder instead.")
     require(shutil.disk_usage(BOOT).free > sum(map(len, assets.values())) + 16_000_000,
             "There is not enough free space in /boot.")
     theme = None
@@ -91,13 +124,17 @@ def apply(assets, remove=False):
                 write_new(switch, body.encode())
                 os.replace(switch, DEFAULT)
             changed = True
-            subprocess.run(["grub-mkconfig", "-o", str(cfg)], check=True)
-            subprocess.run(["grub-script-check", str(cfg)], check=True)
+            subprocess.run([generator, "-o", str(cfg)], check=True)
+            subprocess.run([checker, str(cfg)], check=True)
             fresh = cfg.read_bytes()
-            require(titles(original) == titles(fresh),
+            require(entries(original) == entries(fresh) and b"blscfg" not in fresh
+                    and boot_commands(original) == boot_commands(fresh),
                     "The boot choices or their order would change. Restoring the previous settings.")
             if theme:
-                require((theme.name+"/theme.txt").encode() in fresh and b"gfxterm" in fresh,
+                require(any((theme.name+"/theme.txt").encode() in line and b"theme=" in line
+                            for line in fresh.splitlines() if not line.lstrip().startswith(b"#"))
+                        and b"gfxterm" in fresh and b"gfxmenu" in fresh
+                        and (theme.name+"/entry.pf2").encode() in fresh,
                         "GRUB did not enable the graphical theme.")
             else:
                 require(old.name.encode() not in fresh, "The previous theme is still referenced.")
@@ -126,7 +163,7 @@ def apply(assets, remove=False):
                     shutil.rmtree(theme, ignore_errors=True)
     print("Your old GRUB settings are active again." if remove else
           "Luna is on. Restart when ready. Keep this ZIP to undo.")
-    print("Previous theme files and the pre-Luna backup are kept in /boot/grub.")
+    print(f"Previous theme files and the pre-Luna backup are kept in {BOOT}.")
 
 
 def main():
@@ -136,12 +173,8 @@ def main():
     if "--check" in sys.argv:
         print("Luna theme files checked. No changes made.")
         return
-    require(sys.platform.startswith("linux") and Path("/etc/os-release").is_file()
-            and re.search(r'^ID="?ubuntu"?$',Path("/etc/os-release").read_text(), re.M),
-            "Automatic setup is for Ubuntu only.")
+    require(sys.platform.startswith("linux"), "Automatic setup requires Linux.")
     os.environ["PATH"] = PATH
-    require(all(shutil.which(t) for t in ("grub-mkconfig", "grub-script-check")),
-            "This computer needs GRUB 2 for Luna.")
     remove = "--remove" in sys.argv
     if os.geteuid() != 0:
         print("Turn off Luna and restore your earlier menu?" if remove else
@@ -149,7 +182,9 @@ def main():
         if input("Type yes to continue: ").strip().lower() != "yes":
             print("No changes made.")
             return
-        os.execv("/usr/bin/sudo", ["sudo", "--", "/usr/bin/python3","-I",str(archive),*sys.argv[1:]])
+        require(Path("/usr/bin/sudo").is_file() and Path("/usr/bin/python3").is_file(),
+                "Automatic setup requires sudo and system Python 3.")
+        os.execv("/usr/bin/sudo", ["sudo", "--", "/usr/bin/python3", "-I", str(archive), *sys.argv[1:]])
     with open("/run/luna-grub.lock","a") as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         apply(assets, remove)
