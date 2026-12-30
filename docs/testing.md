@@ -1,4 +1,4 @@
-# Testing Luna
+# Testing Luna-GRUB-EDITOR
 
 ## GRUB menu checks
 

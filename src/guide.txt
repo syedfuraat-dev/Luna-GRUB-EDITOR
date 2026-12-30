@@ -1,4 +1,4 @@
-LUNA  /  Graphical GRUB 2 on Linux
+Luna-GRUB-EDITOR  /  Graphical GRUB 2 on Linux
 
 Choose one setup method. Reading this guide or opening the editor does not change your boot settings.
 
@@ -7,7 +7,7 @@ Use the Linux installation that controls the menu you see at startup. Check that
 graphics work in GRUB and that the boot resolution fits your chosen layout.
 Standard and Compact need at least 800 × 600. Large needs 1366 × 768. Extra
 large needs 1920 × 1080. Keep recovery media and any Windows recovery key handy.
-Only run a ZIP you generated in a trusted copy of Luna Studio. This version has
+Only run a ZIP you generated in a trusted copy of Luna GRUB Editor. This version has
 been tested in virtual machines, not on physical hardware.
 
 Automatic setup

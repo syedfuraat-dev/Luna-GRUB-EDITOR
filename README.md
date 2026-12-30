@@ -1,8 +1,8 @@
-# Luna
+# Luna-GRUB-EDITOR
 
-Design your Linux startup menu in a browser. Luna exports a theme for graphical GRUB 2 with your wallpaper, fonts, icons and colors. The editor runs offline.
+Design your Linux startup menu in a browser. The editor exports a theme for graphical GRUB 2 with your wallpaper, fonts, icons and colors. It runs offline.
 
-**[Download Luna Studio](https://github.com/syedfuraat-dev/Luna/raw/refs/heads/main/Luna-Studio.html)** · [Setup and recovery](src/guide.txt) · [Test results](docs/testing.md)
+**[Download Luna GRUB Editor](https://github.com/syedfuraat-dev/Luna-GRUB-EDITOR/raw/refs/heads/main/Luna-Studio.html)** · [Setup and recovery](src/guide.txt) · [Test results](docs/testing.md)
 
 ![Luna in GRUB 2.12 under UEFI with the default wallpaper and two tiles](docs/preview.png)
 
