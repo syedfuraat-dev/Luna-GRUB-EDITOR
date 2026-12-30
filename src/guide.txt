@@ -1,0 +1,42 @@
+LUNA   /   Quick start
+
+You do not need to unzip this file. Only use a ZIP you made yourself in the trusted Luna editor.
+Ubuntu with GRUB 2 only. Save the ZIP in Downloads. Open Terminal (Ctrl + Alt + T).
+
+Turn on
+python3 -I ~/Downloads/FILE_NAME
+
+Type yes and enter your Ubuntu password. Characters will not show while you type.
+When setup reports success, restart when convenient. Use Up and Down to select
+a boot entry. Check its name in the strip before pressing Enter. The menu
+uses a 10-second timer and your existing default. Press an arrow to stop it.
+
+Undo
+python3 -I ~/Downloads/FILE_NAME --remove
+
+If your browser renamed the download, use its actual name in the commands.
+This restores the previous settings. Earlier theme files and the backup remain in /boot/grub.
+
+What it does
+Luna changes the look of the GRUB menu. It does not add, remove or reorder
+operating systems. Each tile represents a GRUB class, not a clickable shortcut.
+An entry with no matching icon still appears in the selection strip. Multiple entries
+can share a class. The exact selected title comes from GRUB and may be clipped if long.
+Pick only the operating systems you have. Reopen the editor to make changes.
+
+Use a graphical GRUB mode of at least 800 x 600. If another boot manager starts
+your PC, or the screen is too small, do not install. For an encrypted Windows
+dual boot, keep your recovery key available before changing boot settings.
+If the menu is unreadable, press c and type terminal_output console then Enter,
+then press Esc to return to the text menu. If a GRUB password is required,
+use your own credentials. Boot Ubuntu and run Undo.
+
+Technical details
+Only /etc/default/grub.d/99-luna.cfg is added to the GRUB defaults. A new theme
+folder is created under /boot/grub. Setup generates and checks a candidate config,
+compares the top-level names in order, and replaces grub.cfg only after the checks.
+It keeps a copy of the initial config at /boot/grub/grub.cfg.before-luna.
+It does not reinstall GRUB or change bootloader binaries or disk partitions.
+Later installations keep separate backups named grub.cfg.before-luna- followed by
+a unique code. Setup is for standard Ubuntu installations only.
+This package is experimental. No physical hardware test has been performed.

@@ -1,0 +1,270 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>Luna · Boot screen designer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5fb;color:#222035;font:15px/1.45 system-ui,sans-serif}
+header,.flex,.title,.tools,.namebox,.keys,.action{display:flex;align-items:center;gap:10px}header{height:72px;background:white;border-bottom:1px solid #e5e4f1;padding:0 4vw}header strong{font-size:24px;letter-spacing:-1px}header span{color:#747189;border-left:1px solid #dedce9;padding-left:16px;margin-left:6px}
+button,input,select{font:inherit;color:inherit}button,.upload{background:white;border:1px solid #dddce8;padding:10px 14px;border-radius:11px;cursor:pointer;font-weight:600;font-size:14px;display:inline-flex;justify-content:center;align-items:center;gap:9px}button:hover,.upload:hover{border-color:#7458e8;background:#f8f6ff}button:focus-visible,.upload:focus-within,input:focus-visible,canvas:focus-visible{outline:3px solid #8b76dd;outline-offset:2px}
+main{max-width:1640px;width:93%;margin:34px auto;display:grid;grid-template-columns:minmax(295px,345px) minmax(0,1fr);gap:3vw}
+aside,dialog{background:white;border:1px solid #e7e5f0;border-radius:22px;padding:24px;box-shadow:0 6px 24px #20144806}
+section{min-width:0}h1,h2,h3,p{margin:0}h1{font-size:24px;letter-spacing:-.8px}h2{font-size:17px;letter-spacing:-.3px}h3{font-size:14px;margin:22px 0 9px}
+small,p,summary{color:#68667c;font-size:13px}p{margin-top:5px}.namebox{margin-top:10px}.namebox>*{min-width:0}select,input[type=text]{height:42px;background:#fbfaff;border:1px solid #dfddec;border-radius:10px;padding:0 9px;width:100%}select{max-width:45%}
+.title,.tools{justify-content:space-between}.title{margin-bottom:16px}.muted{color:#777189;font-size:13px}.upload{width:100%;position:relative;background:#f4f1ff;color:#563db4;border-color:#e2dafb}
+.upload input{position:absolute;width:100%;height:100%;opacity:0;cursor:pointer;inset:0}.plain{border:0;color:#6248bc;background:none;padding:4px;font-size:13px}#choices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}#choices button{justify-content:flex-start;padding:8px 9px;font-size:13px;overflow:hidden;text-overflow:ellipsis}#choices svg{width:19px;height:19px;flex-shrink:0}#choices button[aria-pressed=true]{background:#efeaff;color:#4928a9;border-color:#a896ed}#choices button[aria-pressed=true]:after{content:"✓";margin-left:auto}#choices button:disabled{opacity:.45;cursor:default}
+#preview{width:100%;display:block;border-radius:18px;box-shadow:0 15px 38px #25204624;cursor:pointer}#wide{position:relative}#wide:fullscreen{display:flex;align-items:center;justify-content:center;background:#060716}#wide:fullscreen canvas{max-height:100vh;object-fit:contain;border-radius:0}
+.keys{margin-top:24px;flex-wrap:wrap}.keys button{padding:6px 13px;font-size:18px}.keys span{font-size:14px;color:#615c78;margin-right:auto}
+button.primary{background:#6445cf;border-color:#6445cf;color:white;font-weight:650;min-height:46px;padding-inline:21px}button.primary:hover{background:#4f32b5}#download{width:100%;margin-top:20px}
+dialog{width:min(540px,94vw);padding:28px;color:#26233e}dialog::backdrop{background:#17103290}dialog p{font-size:15px;line-height:1.65;margin-bottom:13px}code{font:13px/1.65 monospace;overflow-wrap:anywhere}.action{border-radius:12px;justify-content:space-between;background:#f2eefb;padding:12px;margin:12px 0}
+.action button{padding:8px}#status{color:#783361;font-size:13px}details{margin-top:13px}summary{cursor:pointer;font-weight:600}#range{flex:1;accent-color:#6949d2;width:100px}#below{margin-top:27px;border-top:1px solid #e1deed;padding-top:17px}#below p{max-width:80ch;font-size:14px}
+@media(max-width:940px){main{grid-template-columns:1fr;width:94%;margin:18px auto;gap:18px}section{grid-row:1}header{height:60px}header span{display:none}#below{display:none}aside{padding:20px}#choices{grid-template-columns:repeat(auto-fit,minmax(126px,1fr))}.keys{margin-top:16px}.keys span{font-size:12px}.keys button{font-size:15px}.title{margin-bottom:10px}}
+</style></head><body>
+<header><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#6045c8"/><path d="M23 7A11 11 0 1 0 29 22A10 10 0 0 1 23 7" fill="#fff"/><path d="m13 9 1 4 4 1-4 1-1 4-1-4-4-1 4-1Z" fill="#ffcea7"/></svg><strong>Luna</strong><span>Boot screen designer</span><button style="margin-left:auto" id="reset">Start over</button></header>
+<main>
+<aside>
+<h1>Make it yours</h1><p>Everything stays on this device.</p>
+<h3>1 &nbsp; Your greeting</h3><div class="namebox"><select aria-label="Greeting" id="hello"><option>Welcome</option><option>Hi</option><option>Hello</option><option>Welcome back</option></select><input id="name" type="text" maxlength="32" value="" placeholder="Your name" aria-label="Your name"></div>
+<div class="tools"><h3>2 &nbsp; Background</h3><button style="margin-top:14px" class="plain" id="default">Use mountains</button></div>
+<label class="upload">Choose a picture<input type="file" id="file" accept="image/jpeg,image/png,image/webp"></label>
+<label class="flex" style="font-size:13px;color:#656077;margin-top:12px">Brightness<input type="range" id="range" min="30" max="100" value="82"></label>
+<h3>3 &nbsp; Pick your systems</h3><p>Choose up to eight. Select only systems already installed on your computer.</p>
+<div id="choices"></div>
+<div class="tools"><button class="plain" id="more">Show more</button><small id="count"></small></div>
+<button class="primary" id="download">Download my theme &nbsp; ↓</button>
+<p>Made for Ubuntu computers using GRUB 2.</p><div id="status" role="status"></div>
+<details><summary>Adjust tile size</summary><p>Choose a size for the startup screen.</p><select id="size" aria-label="Tile size" style="max-width:none;margin-top:8px"><option value="1">Standard · 800 × 600 or larger</option><option value=".84">Compact · 800 × 600 or larger</option><option value="1.32">Large · 1366 × 768 or larger</option><option value="1.7">Extra large · 1920 × 1080 or larger</option></select></details>
+</aside>
+<section><div class="title"><h2>Live preview</h2><button id="full">Full screen &nbsp; ⛶</button></div><div id="wide"><canvas id="preview" tabindex="0" aria-label="Boot screen preview. Use arrow keys to change the highlighted system."></canvas></div>
+<div class="keys"><button id="prev" aria-label="Previous system">↑</button><button id="next" aria-label="Next system">↓</button><span>Try switching systems here.</span><button id="save">Save preview</button></div>
+<div id="below"><h2>How do I start a system?</h2><p>Use ↑ or ↓ to move through your boot choices. Check the name below the tiles, then press Enter. The default starts after 10 seconds unless you press a key. Extra choices like recovery may show only their name or share a tile. Your computer keeps its own boot order and default system.</p><p>You can undo the theme later using the same download.</p></div>
+</section></main>
+<dialog id="steps"><div class="title"><h1>Your theme is ready</h1><button class="plain" id="close" aria-label="Close">Close</button></div>
+<p>On Ubuntu, keep the ZIP in <b>Downloads</b>. Leave it zipped. Open Terminal with <b>Ctrl + Alt + T</b> and paste this line using <b>Ctrl + Shift + V</b>.</p><div class="action"><code id="install"></code><button data-copy="install">Copy</button></div>
+<p>Press Enter. Type <b>yes</b> and enter your Ubuntu password if asked. It stays invisible as you type. Restart after you see “Luna is on.”</p>
+<p>Before starting, keep your Windows recovery key handy if you use device encryption. Use only your own Luna ZIP. This changes the boot menu. Tested in a virtual machine only.</p>
+<h2>To go back</h2><div class="action"><code id="undo"></code><button data-copy="undo">Copy</button></div>
+<p>Keep the ZIP for this step. If your browser renamed it, use the actual filename.</p></dialog>
+<script>
+const assets=ASSET_OBJECT;
+const $=id=>document.getElementById(id);
+const systems=[
+ ['ubuntu','Ubuntu','#ff6231'],['windows','Windows','#41adff'],['fedora','Fedora','#5d9ffd'],['archlinux','Arch Linux','#30b5f1','archlinux arch'],
+ ['linuxmint','Mint','#8ed471','linuxmint mint'],['debian','Debian','#ff4c7b'],['kubuntu','Kubuntu','#47bafa'],['popos','Pop!_OS','#74d5dc','popos pop'],
+ ['manjaro','Manjaro','#40d7a4'],['opensuse','openSUSE','#9ee457','opensuse suse'],['nixos','NixOS','#79bcff'],['zorin','Zorin OS','#55b6ff','zorin zorinos'],
+ ['kalilinux','Kali Linux','#69acfc','kali kalilinux'],['gentoo','Gentoo','#b5a7ff'],['endeavouros','EndeavourOS','#b48aff','endeavouros endeavour'],['elementary','elementary','#c5dcff','elementary elementaryos'],
+ ['freebsd','FreeBSD','#ff685f'],['android','Android','#7cf5a7'],['apple','macOS','#ececf4','osx macos darwin'],['linux','Other Linux','#ffd776','gnu-linux linux']
+];
+let chosen=['ubuntu','windows'],active=0,more=false,photo=new Image(),bounds=[];
+const base=new Image(),standard=()=>{photo=base;$('file').value='';render()};
+base.onload=standard;base.src='data:image/png;base64,'+assets.wall;
+const info=id=>systems.find(s=>s[0]===id);
+const canvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
+function rounded(c,x,y,w,h,r,fill,stroke,lw=1){
+ c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.lineWidth=lw;c.strokeStyle=stroke;c.stroke()}
+}
+function label(c,text,x,y,size,color,weight=500,align='center',max=760){
+ c.fillStyle=color;c.textAlign=align;c.textBaseline='middle';
+ c.font=weight+' '+size+'px "Segoe UI", Arial, sans-serif';c.fillText(text,x,y,max)
+}
+function symbol(c,id,x,y,size,color){
+ c.save();c.translate(x-size/2,y-size/2);c.scale(size/24,size/24);c.fillStyle=color;c.fill(new Path2D(assets[id]));c.restore()
+}
+function drawTile(c,t,lit){
+ const [id,name,tint]=info(t.id),{x,y,d}=t;
+ c.save();c.translate(x,y);
+ if(lit){
+  c.shadowColor='#b1baff88';c.shadowBlur=17;
+  rounded(c,0,0,d,d,d*.18,'#303556','#f6f5ff',3);c.shadowBlur=0;
+  c.fillStyle='white';c.beginPath();c.arc(d/2,d+11,3,0,Math.PI*2);c.fill()
+ }else rounded(c,0,0,d,d,d*.18,'rgba(15,21,47,.85)','rgba(233,238,255,.32)',1.2);
+ const v=c.createLinearGradient(0,0,d,d);
+ v.addColorStop(0,lit?'#ffffff27':'#ffffff12');v.addColorStop(1,'#ffffff00');
+ rounded(c,1,1,d-2,d-2,d*.18,v);
+ symbol(c,id,d/2,d*.397,d*.37,tint);
+ label(c,name,d/2,d*.783,d>.5*260?18:16,'#fff',600,'center',d-16);c.restore()
+}
+function layout(){
+ const scale=+$('size').value,px=n=>Math.round(n*scale/2)*2;
+ const multi=chosen.length>4,d=multi?116:156,gap=multi?22:24;
+ const cols=multi?Math.ceil(chosen.length/2):chosen.length;
+ const row=multi?2:1, tileY=multi?144:173,boardW=760,boardH=540;
+ const cards=chosen.map((id,i)=>{
+   const j=Math.floor(i/cols),n=Math.min(cols,chosen.length-j*cols);
+   return {id,x:(boardW-n*d-(n-1)*gap)/2+(i%cols)*(d+gap),y:tileY+j*(d+24),d}
+ });
+ const stripY=multi?429:382;
+ return {scale,px,multi,d,boardW,boardH,cards,tileY,stripY,windowY:tileY-10,windowH:row*(d+24)}
+}
+function layer(l){
+ const a=canvas(l.px(l.boardW),l.px(l.boardH));
+ const c=a.getContext('2d');c.scale(l.scale,l.scale);
+ return {a,c}
+}
+function board(l){
+ const {a,c}=layer(l);
+ const x=l.boardW/2,y=l.multi?42:69;
+ const name=$('name').value.trim();
+ c.save();c.shadowColor='#0009';c.shadowBlur=12;
+ label(c,$('hello').value+(name?', '+name:''),x,y,l.multi?43:52,'#fff',600);
+ label(c,'Choose an operating system',x,y+(l.multi?46:50),19,'#e0e4ff',400);
+ c.restore();
+ for(const t of l.cards)drawTile(c,t,false);
+ const b=l.stripY;
+ rounded(c,x-324,b,648,52,17,'rgba(11,16,39,.87)','#ffffff3b');
+ rounded(c,x-308,b+11,81,30,9,'#ffffff19');
+ label(c,'Selected',x-267,b+26,14,'#e1e4ff',600);
+ const k=b+86;
+ rounded(c,x-170,k-17,340,34,17,'rgba(11,16,39,.73)');
+ label(c,'↑   ↓     Move          Enter    Start          Esc    Back',x,k,14,'#edf0ff',500);
+ return a
+}
+function overlay(l,idx){
+ const a=canvas(l.px(l.boardW),l.px(l.windowH)),c=a.getContext('2d');
+ c.translate(0,-l.px(l.windowY));c.scale(l.scale,l.scale);drawTile(c,l.cards[idx],true);return a
+}
+function backdrop(w,h){
+ const a=canvas(w,h),c=a.getContext('2d'),s=Math.max(w/photo.width,h/photo.height);
+ c.fillStyle='#11182d';c.fillRect(0,0,w,h);
+ c.drawImage(photo,(w-photo.width*s)/2,(h-photo.height*s)/2,photo.width*s,photo.height*s);
+ c.fillStyle='rgba(7,10,30,'+(1-$('range').value/100)+')';c.fillRect(0,0,w,h);
+ return a
+}
+function render(){
+ if(!photo.naturalWidth)return;
+ const a=$('preview'),l=layout(),w=l.scale>1.4?1920:l.scale>1?1366:1280,h=l.scale>1.4?1080:l.scale>1?768:720;
+ a.width=w;a.height=h;
+ const c=a.getContext('2d'),bg=backdrop(w,h);
+ c.drawImage(bg,0,0);
+ const b=board(l),x=(w-b.width)/2,y=(h-b.height)/2;
+ c.drawImage(b,x,y);c.drawImage(overlay(l,active),x,y+l.px(l.windowY));
+ label(c,chosen[active]==='windows'?'Windows Boot Manager':info(chosen[active])[1],w/2-l.px(210),y+l.px(l.stripY+26),18,'white',400,'left',l.px(510));
+ bounds=l.cards.map(t=>[x+t.x*l.scale,y+t.y*l.scale,t.d*l.scale])
+}
+function choices(){
+ $('choices').replaceChildren();$('count').textContent=chosen.length+' of 8';
+ for(const [idx,[id,name,color]] of systems.entries()){
+  if(!more&&idx>=6&&!chosen.includes(id))continue;
+  const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',chosen.includes(id));
+  b.disabled=chosen.includes(id)?chosen.length===1:chosen.length===8;
+  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="'+(id==='apple'?'#44405c':color)+'" d="'+assets[id]+'"/></svg>';
+  b.append(name);b.onclick=()=>{if(chosen.includes(id)){chosen=chosen.filter(s=>s!==id);active=0}else{chosen.push(id);active=chosen.length-1}choices();render()};
+  $('choices').append(b)
+ }
+ $('more').textContent=more?'Show fewer':'Show more'
+}
+choices();
+$('more').onclick=()=>{more=!more;choices()};
+$('reset').onclick=()=>{chosen=['ubuntu','windows'];active=0;more=false;$('name').value='';$('hello').selectedIndex=0;$('size').value='1';$('range').value=82;choices();standard()};
+$('default').onclick=standard;
+$('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ const im=new Image(),url=URL.createObjectURL(f);
+ try{if(!['image/jpeg','image/png','image/webp'].includes(f.type))throw Error();im.src=url;await im.decode();photo=im;render();$('status').textContent=''}
+ catch{$('status').textContent='Try a JPG, PNG or WebP picture.'}finally{URL.revokeObjectURL(url)}
+};
+for(const id of ['hello','name','range','size'])$(id).oninput=render;
+function move(step){active=(active+step+chosen.length)%chosen.length;render()}
+$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
+$('preview').onclick=e=>{const a=e.target,r=a.getBoundingClientRect(),s=Math.min(r.width/a.width,r.height/a.height);
+const x=(e.clientX-r.left-(r.width-a.width*s)/2)/s,y=(e.clientY-r.top-(r.height-a.height*s)/2)/s;
+const n=bounds.findIndex(([l,t,d])=>x>=l&&x<=l+d&&y>=t&&y<=t+d);if(n>=0){active=n;render()}};
+document.onkeydown=e=>{if(['INPUT','SELECT'].includes(e.target.tagName)||$('steps').open)return;
+if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();move(['ArrowUp','ArrowLeft'].includes(e.key)?-1:1)}};
+$('full').onclick=()=>{if($('wide').requestFullscreen)$('wide').requestFullscreen();else $('preview').focus()};
+function theme(l){
+ const {px,windowY,windowH,boardW,boardH,stripY}=l;
+ function menu(right,bot,w,h,icons){
+ const sign=n=>n<0?String(n):'+'+n;
+ return `+ canvas {
+  left = 0
+  top = 0
+  width = 50%${sign(right)}
+  height = 50%${sign(bot)}
+  + boot_menu {
+    left = 100%-${w}
+    top = 100%-${h}
+    width = ${w}
+    height = ${h}
+    icon_width = ${icons?w:1}
+    icon_height = ${icons?h:1}
+    item_height = ${h}
+    item_font = "DejaVu Sans Regular 18"
+    item_color = "#ffffff"
+    selected_item_color = "#ffffff"
+    item_padding = 0
+    item_icon_space = 0
+    item_spacing = 0
+    scrollbar = false
+  }
+}
+`;
+ }
+ return `# Luna
+title-text: ""
+desktop-color: "#11182d"
+desktop-image: "sky.png"
+desktop-image-scale-method: "crop"
+`+menu(px(boardW)/2,px(windowY)+px(windowH)-px(boardH)/2,px(boardW),px(windowH),true)
+ +menu(px(306),px(stripY+26)-px(boardH)/2+14,px(516),28,false)
+ +`+ label {
+  id = "__timeout__"
+  left = 0
+  top = 100%-29
+  width = 100%
+  height = 27
+  align = "center"
+  color = "#ffffff"
+  font = "DejaVu Sans Regular 18"
+  text = "Starting in %d s"
+}
++ image {
+  left = 50%-${px(boardW)/2}
+  top = 50%-${px(boardH)/2}
+  width = ${px(boardW)}
+  height = ${px(boardH)}
+  file = "board.png"
+}
+`
+}
+const enc=s=>new TextEncoder().encode(s),decode=s=>Uint8Array.from(atob(s),v=>v.charCodeAt(0));
+const png=c=>new Promise((ok,fail)=>c.toBlob(async b=>b?ok(new Uint8Array(await b.arrayBuffer())):fail(Error('PNG export failed')),'image/png'));
+const crcTable=Array.from({length:256},(_,i)=>{for(let j=0;j<8;j++)i=i&1?0xedb88320^(i>>>1):i>>>1;return i});
+function sum(a){let v=-1;for(let b of a)v=crcTable[(v^b)&255]^(v>>>8);return (v^-1)>>>0}
+const u16=n=>[n&255,(n>>>8)&255],u32=n=>[...u16(n),...u16(n>>>16)];
+function zip(files){
+ const parts=[],central=[];let size=0,cdsize=0;
+ for(const [path,data] of Object.entries(files)){
+  const n=enc(path),meta=[...u16(20),0,0,0,0,0,0,33,0,...u32(sum(data)),...u32(data.length),...u32(data.length),...u16(n.length),0,0];
+  const header=new Uint8Array([80,75,3,4,...meta,...n]);
+  const cd=new Uint8Array([80,75,1,2,20,0,...meta,0,0,0,0,0,0,0,0,0,0,...u32(size),...n]);
+  parts.push(header,data);central.push(cd);size+=header.length+data.length;cdsize+=cd.length
+ }
+ const end=new Uint8Array([80,75,5,6,0,0,0,0,...u16(central.length),...u16(central.length),...u32(cdsize),...u32(size),0,0]);
+ return new Blob([...parts,...central,end],{type:'application/zip'})
+}
+function save(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+$('save').onclick=()=>{if(photo.naturalWidth)$('preview').toBlob(b=>save(b,'Luna-preview.png'))};
+$('download').onclick=async()=>{
+ if(!photo.naturalWidth)return;
+ const btn=$('download');btn.disabled=true;const old=btn.textContent;btn.textContent='Preparing…';
+ try{
+ const l=layout(),ids=[...chosen],sky=backdrop(1600,900),art=board(l);
+ const name='Luna-'+crypto.getRandomValues(new Uint16Array(1))[0].toString(16).padStart(4,'0')+'.zip';
+ const items={'__main__.py':enc(assets.setup),'START-HERE.txt':enc(assets.guide.replaceAll('FILE_NAME',name)),
+ 'luna/CREDITS.txt':enc(assets.credits),'luna/entry.pf2':decode(assets.font),'luna/theme.txt':enc(theme(l)),
+ 'luna/sky.png':await png(sky),'luna/board.png':await png(art)};
+ for(let i=0;i<ids.length;i++){
+  const mask=await png(overlay(l,i));
+  for(const cls of (info(ids[i])[3]||ids[i]).split(' '))items['luna/icons/'+cls+'.png']=mask
+ }
+ save(zip(items),name);
+ $('install').textContent='python3 -I ~/Downloads/'+name;$('undo').textContent=$('install').textContent+' --remove';
+ $('steps').showModal()
+ }catch(e){$('status').textContent='Could not export. Try a smaller background picture.';console.error(e)}
+ finally{btn.disabled=false;btn.textContent=old}
+};
+$('close').onclick=()=>$('steps').close();
+for(const b of document.querySelectorAll('[data-copy]'))b.onclick=async()=>{
+ const code=$(b.dataset.copy);try{await navigator.clipboard.writeText(code.textContent);b.textContent='Copied';setTimeout(()=>b.textContent='Copy',2000)}
+ catch{const r=document.createRange();r.selectNodeContents(code);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Press Ctrl+C'}
+};
+</script></body></html>
