@@ -54,3 +54,14 @@ Automatic setup requests a visible 10-second menu, stages a candidate configurat
 ## Development
 
 Run `python3 build.py` to rebuild the standalone editor. No package manager or network connection is needed for this step. Edit [the interface and generator](src/index.html), [the installer](src/setup.py) or [the embedded assets](src/assets.json). See [tests and limitations](docs/testing.md) and [third-party notices](src/CREDITS.txt).
+
+## Preset sources
+
+Choose a preset in Luna Studio to switch the wallpaper, colors and layout while keeping your greeting and systems. Select Luna to restore the night sky and tiles.
+
+| Presets | Source and copyright | License |
+| --- | --- | --- |
+| Latte, Frappé, Macchiato, Mocha | [Catppuccin for GRUB](https://github.com/catppuccin/grub) · © 2021 Catppuccin | MIT |
+| Dracula | [Dracula for GRUB](https://github.com/dracula/grub) · © 2020 Dracula Theme | MIT |
+
+These adaptations use upstream logos and colors with Luna’s layouts and fonts. [Source revisions and full license text](src/PRESET-LICENSES.txt) are included in the offline editor and every exported theme’s CREDITS.txt.

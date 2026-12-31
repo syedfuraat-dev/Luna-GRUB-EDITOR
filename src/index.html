@@ -41,11 +41,24 @@ aside input{accent-color:#6244d8}
 #status:not(:empty),#validation:not(:empty){padding:8px;background:#fff0f3;border-radius:8px;margin-top:9px}
 #download{margin-top:12px}#choices button{min-width:0}
 @media(max-width:940px){#below{display:block}#below p{font-size:12px}}
+#presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
+#presets button{position:relative;gap:5px;flex-direction:column;padding:9px 0;font-size:12px;border:1px solid #0001}
+#presets button[aria-pressed=true]{outline:2px solid #7047ed;outline-offset:1px}
+#presets button[aria-pressed=true]:after{content:'✓';position:absolute;top:3px;right:6px}
+#presets img{width:30px;height:30px;border-radius:50%;object-fit:cover}
+#presets button:hover{outline:2px solid #a685fa}
+#licenseText{font:12px/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+#licenses{max-height:75vh}#licenses a{color:#5b38b0}
 </style></head><body>
 <header><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#6045c8"/><path d="M23 7A11 11 0 1 0 29 22A10 10 0 0 1 23 7" fill="#fff"/><path d="m13 9 1 4 4 1-4 1-1 4-1-4-4-1 4-1Z" fill="#ffcea7"/></svg><strong style="font-size:clamp(14px,4vw,22px)">Luna GRUB Editor</strong><span>Boot screen designer</span><button style="margin-left:auto" id="reset">Start over</button></header>
 <main id="mainArea">
 <aside>
 <h1>Make it yours</h1><p>Everything stays on this device.</p>
+<h3>Start with a preset</h3>
+<div id="presets" role="group" aria-label="Theme presets"></div>
+<p>Switch colors, wallpaper and layout. Keep your greeting and systems.</p>
+<label id="badgeRow" style="display:none">Show theme logo<input type="checkbox" id="badge" checked></label>
+<button id="showLicenses" class="plain">Preset sources &amp; licenses</button>
 <h3>1 &nbsp; Layout</h3>
 <div id="modes" aria-label="Menu layout"></div>
 <p id="hint"></p>
@@ -102,6 +115,9 @@ aside input{accent-color:#6244d8}
 <div class="keys"><button id="prev" aria-label="Previous system">↑</button><button id="next" aria-label="Next system">↓</button><span>Try switching systems here.</span><button id="save">Save preview</button></div>
 <div id="below"><h2>How do I start a system?</h2><p>Use ↑ or ↓ to move through your boot choices. Check the actual GRUB title, then press Enter. Automatic setup requests a 10-second countdown. Extra choices like recovery may show only their name or share a tile. Your computer keeps its own boot order and default system.</p><p>List is the best choice when your systems share icons or have no class.</p></div>
 </section></main>
+<dialog id="licenses"><div class="title"><h2>Preset sources &amp; licenses</h2><button class="plain" id="dismiss">Close</button></div>
+<p>Latte, Frappé, Macchiato and Mocha adapt <a href="https://github.com/catppuccin/grub" target="_blank" rel="noopener noreferrer">Catppuccin for GRUB</a>. Dracula adapts <a href="https://github.com/dracula/grub" target="_blank" rel="noopener noreferrer">Dracula for GRUB</a>.</p>
+<pre id="licenseText"></pre></dialog>
 <dialog id="steps"><div class="title"><h1>Your theme is ready</h1><button class="plain" id="close" aria-label="Close">Close</button></div>
 <div id="portable" hidden><p>Extract your ZIP and keep the <b>luna</b> folder together. Follow START-HERE.txt to select <b>luna/theme.txt</b> using your distribution’s GRUB tools. This download contains no installer.</p></div><div id="automatic"><p>Check that this Linux installation manages your startup menu. Have recovery media ready. Automatic setup checks for a conventional GRUB layout. It skips dynamic BLS menus. For manual setup, extract the <b>luna</b> folder and read START-HERE.txt.</p><p>On Linux with GRUB 2, keep the ZIP in <b>Downloads</b>. Leave it zipped. Open your terminal and paste this line using <b>Ctrl + Shift + V</b>.</p><div class="action"><code id="install"></code><button data-copy="install">Copy</button></div>
 <p>Press Enter. Type <b>yes</b> and enter your Linux password if asked. It stays invisible as you type. Restart after you see “Luna is on.”</p>
@@ -161,6 +177,43 @@ function validate(){
  $('download').disabled=!!msg||busy||!photo.naturalWidth;
  return !msg
 }
+// Background, text, selection and logo from each upstream GRUB theme.
+const presets=[
+ ['Luna','#10152e','#ffffff','#ffd1e0',null],
+ ['Latte','#eff1f5','#4c4f69','#ccd0da','catppuccin'],
+ ['Frappé','#303446','#c6d0f5','#414559','catppuccin'],
+ ['Macchiato','#24273a','#cad3f5','#363a4f','catppuccin'],
+ ['Mocha','#1e1e2e','#cdd6f4','#313244','catppuccin'],
+ ['Dracula','#282a36','#f6f6f6','#44475a','dracula']
+];
+let preset=0;
+const badges={};
+function applyPreset(i){
+ const [,bg,ink,accent]=presets[i];
+ preset=i;
+ for(const [key,v] of Object.entries({bg,ink,accent,panel:i?bg:'#181b2c',range:i?100:96,fit:i?'solid':'cover',curve:i?9:18,opacity:i?100:86}))$(key).value=v;
+ $('badgeRow').style.display=i?'flex':'none';
+ $('badge').checked=true;
+ [...$('presets').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+ mode=i?'list':'tiles';modesUI();
+ if(i)render();else standard()
+}
+function initPresets(){
+ for(const [family,png] of Object.entries(assets.logos)){
+  const img=new Image();badges[family]=img;img.onload=()=>render();img.src='data:image/png;base64,'+png
+ }
+ for(const [i,[name,bg,ink,,family]] of presets.entries()){
+  const button=document.createElement('button'),img=new Image();
+  button.style.background=bg;button.style.color=ink;
+  img.alt='';img.src=family?badges[family].src:base.src;
+  button.append(img,name);button.onclick=()=>applyPreset(i);button.setAttribute('aria-pressed',i===0);
+  $('presets').append(button)
+ }
+ $('licenseText').textContent=assets.notices;
+ $('showLicenses').onclick=()=>$('licenses').showModal();
+ $('dismiss').onclick=()=>$('licenses').close();
+ $('badge').onchange=render
+}
 function modesUI(){
  $('modes').replaceChildren();
  for(const [key,[name,path]] of Object.entries(modes)){
@@ -205,7 +258,7 @@ function drawTile(c,t,lit){
  const [id,name,tint]=info(t.id),{x,y,w,h}=t;
  const across=['tabs','cards'].includes(mode),round=mode==='circles';
  const radius=round?w/2:Math.min(w,h)*num('curve')/100;
- const panel=value('panel'),accent=value('accent'),ink=value('ink');
+ const panel=value('panel'),ink=value('ink'),accent=preset&&value('accent')===presets[preset][3]?ink:value('accent');
  c.save();c.translate(x,y);
  if(lit){c.shadowColor=accent+'90';c.shadowBlur=12}
  rounded(c,0,0,w,h,radius,lit?panel:panel+Math.round(num('opacity')*2.55).toString(16),lit?accent:'#ffffff58',lit?4:1);
@@ -224,9 +277,11 @@ function board(l){
  const a=canvas(l.px(760),l.px(540)),c=a.getContext('2d');
  c.scale(l.scale,l.scale);
  const name=value('name').trim(),hello=value('hello').trim();
- c.save();c.shadowColor='#000c';c.shadowBlur=12;
- label(c,[hello,name].filter(Boolean).join(', '),380,value('subtitle')?48:66,num('heading'),value('ink'),600,'center',738);
- label(c,value('subtitle'),380,96,19,value('ink'),400,'center',738);
+ const logo=badges[presets[preset][4]],showLogo=$('badge').checked&&logo?.naturalWidth;
+ if(showLogo)c.drawImage(logo,60,24,76,76);
+ c.save();c.shadowColor=value('fit')==='solid'?'transparent':'#000c';c.shadowBlur=12;
+ label(c,[hello,name].filter(Boolean).join(', '),380,value('subtitle')?48:66,num('heading'),value('ink'),600,'center',showLogo?470:738);
+ label(c,value('subtitle'),380,96,19,value('ink'),400,'center',showLogo?470:738);
  c.restore();
  if(l.list){
   rounded(c,40,116,680,300,num('curve')*.65,value('panel'),'#ffffff66');
@@ -263,6 +318,10 @@ function backdrop(w,h){
  c.fillStyle='rgba(7,10,30,'+(1-num('range')/100)+')';c.fillRect(0,0,w,h);
  return a
 }
+function listInk(fill){
+ const original=presets[preset];
+ return preset && value('ink')===original[2] && [original[1],original[3]].includes(fill)?original[2]:contrast(fill)
+}
 function contrast(hex){
  const [r,g,b]=hex.slice(1).match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04?v/12.92:((v+.055)/1.055)**2.4);
  return .2126*r+.7152*g+.0722*b>.18?'#000000':'#ffffff'
@@ -281,7 +340,7 @@ function render(){
    const fill=value(i===active?'accent':'panel');
    c.fillStyle=fill;c.fillRect(left,top,width,row);
    c.drawImage(overlay(l,i),left,top+(row-px(32))/2);
-   label(c,title(i),left+px(44),top+row/2,18,contrast(fill),400,'left',width-px(50),true);
+   label(c,title(i),left+px(44),top+row/2,18,listInk(fill),400,'left',width-px(50),true);
    bounds[i]=[left,top,width,row]
   }
  }else{
@@ -289,7 +348,7 @@ function render(){
   label(c,title(active),w/2-px(210),y+px(l.stripY+26),18,'white',400,'left',px(510),true);
   bounds=l.cards.map(t=>[x+t.x*l.scale,y+t.y*l.scale,t.w*l.scale,t.h*l.scale])
  }
- if(value('timer')==='text')label(c,'Starting in 10 s',w/2,h-16,18,'white',400,'center',300,true);
+ if(value('timer')==='text')label(c,'Starting in 10 s',w/2,h-16,18,timerColor(),400,'center',300,true);
  else rounded(c,w/2-160,h-20,320,10,0,value('accent'));
 }
 function edit(){
@@ -379,15 +438,16 @@ $('cfg').onchange=e=>upload(e.target,4,async f=>{
 });
 $('detected').onchange=()=>{if(value('detected')){info(activeId())[3]=value('detected');edit();validate();$('detected').selectedIndex=0}};
 for(const id of ['hello','name','subtitle','face','heading','range','fit','size','panel','bg','ink','opacity','accent','curve','zoom','keys','timer'])$(id).oninput=render;
-modesUI();choices();render();
+initPresets();modesUI();choices();render();
 function move(step){select((active+step+chosen.length)%chosen.length)}
 $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
 $('preview').onclick=e=>{const a=e.target,r=a.getBoundingClientRect(),s=Math.min(r.width/a.width,r.height/a.height);
 const x=(e.clientX-r.left-(r.width-a.width*s)/2)/s,y=(e.clientY-r.top-(r.height-a.height*s)/2)/s;
 const n=bounds.findIndex(r=>r&&x>=r[0]&&x<=r[0]+r[2]&&y>=r[1]&&y<=r[1]+r[3]);if(n>=0){select(mode==="focus"?active:n);$("edit").open=true}};
-document.onkeydown=e=>{if(['INPUT','SELECT'].includes(e.target.tagName)||busy||$('steps').open)return;
+document.onkeydown=e=>{if(['INPUT','SELECT'].includes(e.target.tagName)||busy||$('licenses').open||$('steps').open)return;
 if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();move(['ArrowUp','ArrowLeft'].includes(e.key)?-1:1)}};
 $('full').onclick=()=>{if($('wide').requestFullscreen)$('wide').requestFullscreen();else $('preview').focus()};
+function timerColor(){return value('fit')==='solid'&&num('range')>=75?contrast(value('bg')):'#ffffff'}
 function theme(l){
  const {px,windowY,windowH,boardW,boardH,stripY}=l;
  function menu(right,bot,w,h,icons){
@@ -429,8 +489,8 @@ function theme(l){
   item_padding = 0
   item_spacing = 0
   item_font = "DejaVu Sans Regular 18"
-  item_color = "${contrast(value('panel'))}"
-  selected_item_color = "${contrast(value('accent'))}"
+  item_color = "${listInk(value('panel'))}"
+  selected_item_color = "${listInk(value('accent'))}"
   selected_item_pixmap_style = "focus_*.png"
   scrollbar = false
 }
@@ -453,7 +513,7 @@ function theme(l){
   width = 100%
   height = 27
   align = "center"
-  color = "#ffffff"
+  color = "${timerColor()}"
   font = "DejaVu Sans Regular 18"
   text = "Starting in %d s"
 }

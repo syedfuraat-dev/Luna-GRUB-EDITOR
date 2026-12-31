@@ -23,10 +23,21 @@ with sync_playwright() as pw:
         subprocess.run([sys.executable,'-I',str(target),'--check'],check=True)
         with zipfile.ZipFile(target) as z:
             assert not z.testzip()
+            credits=z.read('luna/CREDITS.txt')
+            assert Path('src/PRESET-LICENSES.txt').read_bytes() in credits
+            assert b'Copyright (c) 2021 Catppuccin' in credits and b'Copyright (c) 2020 Dracula Theme' in credits
             assert 'luna/theme.txt' in z.namelist()
-            if key!='default':assert 'luna/icons/Nova.png' in z.namelist()
+            if key!='default' and not key.startswith('preset'):assert 'luna/icons/Nova.png' in z.namelist()
             z.extractall(out/key)
         print(key,errors,flush=True)
+    p.click('#showLicenses')
+    assert 'github.com/dracula/grub' in p.locator('#licenseText').inner_text()
+    p.click('#dismiss')
+    for idx in range(1,6):
+        p.locator('#presets button').nth(idx).click()
+        assert p.evaluate("mode==='list' && badges[presets[preset][4]].naturalWidth>0")
+        export('preset'+str(idx))
+    p.locator('#presets button').first.click()
     export('default')
     p.click('#add')
     p.fill('#caption','Nova')
